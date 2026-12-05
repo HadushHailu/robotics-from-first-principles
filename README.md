@@ -58,3 +58,15 @@ Run `python3 -m http.server 8000` from this directory and open `http://localhost
 Check your YouTube and Drive links, confirm student access to materials, and review lesson dates. Future labs are clearly labeled planned.
 
 The site loads optional Google Fonts; system fonts are used if unavailable. The lab itself has no external runtime dependency.
+
+
+## Geometry in motion (Lessons 6–11)
+
+Open `lab.html?mode=scale` from the gallery, or use `labs/kino-motion.html` standalone.
+
+Modes: `scale`, `basis`, `linear`, `determinant`, `rotation`, `rigid`.
+Each mode supports Go, Pause/Resume, Replay, a progress slider, and 3–15 second animation duration. Wheel to zoom and drag empty plot to pan. Basis destination handles in Lesson 8 also support arrow keys. Display options keep plot sizing independent of the sidebar.
+
+The physical robot remains a fixed reference. Matrix-transformed vectors and shapes are mathematical results, not an inverse-kinematics simulation. Rotation uses angle interpolation to remain rigid at every frame. General matrices interpolate continuously and can pass through singular configurations. The basis lab reports when coordinates cease to be unique.
+
+The geometry lab scripts and styles are `labs/motion.js` and `labs/motion.css`. No build step or external runtime is needed. The original position/projection lab remains available through its link in the toolbar.
