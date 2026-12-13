@@ -4,3 +4,11 @@
 
 /* Large, high-contrast presentation cursor, only over the coordinate scene. */
 #scene, #scene * { cursor: url("presenter-cursor.svg") 6 5, crosshair !important; }
+
+/* Matrix workshop uses the same plot and transport as the other lessons. */
+nav{overflow-x:auto;min-width:0}nav button{white-space:nowrap;flex-shrink:0}
+.chain-card{border:1px solid #dce5eb;border-radius:9px;padding:13px;margin:14px 0;background:#fff}
+.chain-card h3{font-size:16px;margin:0 0 12px}.chain-card details{padding:12px 0 0;margin-top:12px}
+.chain-card .matrix-input{padding:7px;gap:7px}.chain-card .matrix-input label{font-size:12px}
+.chain-card .chain-metrics{font-size:13px;margin-bottom:0}.chain-order{font-size:14px}
+#chain-message{color:#8a4a0b}button:disabled{opacity:.45;cursor:default}
