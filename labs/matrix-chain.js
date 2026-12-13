@@ -1,7 +1,7 @@
 /* Matrix composition workshop. Matrices are row-major; column vectors act on the right. */
 window.createMatrixChain = function(env) {
  'use strict';
- const {$,state,I,C,apply,mm,inverse,rot,rad,lerp,det,norm,dot,f,pair,matrixHTML,stat,point,stop,draw,grid,axes,robot,arrow,polygon,circle,text,line,checked,shapes}=env;
+ const {$,state,I,C,apply,mm,inverse,rot,rad,lerp,det,norm,dot,f,pair,matrixHTML,stat,point,stop,play,draw,grid,axes,robot,arrow,polygon,circle,text,line,checked,shapes}=env;
  const names=['A','B','C'], transpose=a=>[a[0],a[2],a[1],a[3]];
  let matrices=[],scope=-1,message='';
  const columnMap=(a,choice)=>choice==='first'?[a[0],0,a[2],1]:choice==='second'?[1,a[1],0,a[3]]:a;
@@ -29,10 +29,10 @@ window.createMatrixChain = function(env) {
   stop();state.t=0;$('#progress').value=0;$('#status').textContent=note;draw();
  }
  function error(note){message=note;$('#chain-message').textContent=note;}
- function sync() {
+ function sync(editing=null) {
   matrices.forEach((m,i)=>{
    const a=raw(i),card=$(`#chain-${i}`);
-   card.querySelectorAll('[data-entry]').forEach(el=>{el.disabled=m.relation!=='custom';el.value=a?f(a[Number(el.dataset.entry)]):'';});
+   card.querySelectorAll('[data-entry]').forEach(el=>{el.disabled=m.relation!=='custom';if(el!==editing)el.value=a?f(a[Number(el.dataset.entry)]):'';});
    if(a){m.lengths=[Math.hypot(a[0],a[2]),Math.hypot(a[1],a[3])];}
    card.querySelectorAll('[data-length]').forEach(el=>el.value=a?f(m.lengths[Number(el.dataset.length)]):'');
    const n=a?m.lengths[0]*m.lengths[1]:0;
@@ -46,7 +46,7 @@ window.createMatrixChain = function(env) {
    <div id="chain-cards">${matrices.map((m,i)=>`<section class="chain-card" id="chain-${i}" data-index="${i}">
     <h3>Matrix ${names[i]} ${i?'· applied '+(i===1?'second':'third'):'· applied first'}</h3>
     ${i?`<label>Choose this matrix<select data-relation><option value="custom">Edit / generate a matrix</option>${names.slice(0,i).map((name,j)=>`<option value="transpose:${j}">Transpose of ${name} (${name}ᵀ)</option><option value="inverse:${j}">Inverse of ${name} (${name}⁻¹)</option>`).join('')}</select></label>`:''}
-    <div class="matrix-input">${['a · x from x','b · x from y','c · y from x','d · y from y'].map((s,j)=>`<label>${s}<input type="number" step="0.1" min="-8" max="8" value="${m.a[j]}" data-entry="${j}" aria-label="Matrix ${names[i]} ${s}"></label>`).join('')}</div>
+    <div class="matrix-input">${['a · x from x','b · x from y','c · y from x','d · y from y'].map((s,j)=>`<label>${s}<input type="number" step="any" min="-8" max="8" value="${m.a[j]}" data-entry="${j}" aria-label="Matrix ${names[i]} ${s}"></label>`).join('')}</div>
     <label>Apply<select data-columns><option value="both">Both columns · whole matrix</option><option value="first">First column only · keep ĵ unchanged</option><option value="second">Second column only · keep î unchanged</option></select></label>
     <div class="presets"><button data-preset-chain="identity">Identity</button><button data-preset-chain="scale">Scale x</button><button data-preset-chain="shear">Shear x</button><button data-preset-chain="random">Random</button></div>
     <details class="chain-generator"><summary>Column angles and magnitudes</summary>
@@ -55,18 +55,23 @@ window.createMatrixChain = function(env) {
      <div class="row">${['First','Second'].map((s,j)=>`<label>${s} length<input data-length="${j}" aria-label="Matrix ${names[i]} ${s.toLowerCase()} column length" type="number" min="0" max="8" step="0.1" value="1"></label>`).join('')}</div>
      <div class="buttons"><button data-set-lengths>Apply lengths</button><button data-unit="0">First unit</button><button data-unit="1">Second unit</button><button data-unit="both">Both unit</button></div>
     </details><p class="chain-metrics"></p>
+    <div class="buttons"><button data-swap="${i-1}" ${i===0?'disabled':''}>Swap with ${names[i-1]||'previous'}</button><button data-swap="${i+1}" ${i===matrices.length-1?'disabled':''}>Swap with ${names[i+1]||'next'}</button></div>
+    <div class="chain-transport"><div class="buttons"><button class="primary" data-stage-go>Go with ${names[i]}</button><button data-stage-pause disabled>Pause</button><button data-stage-replay>Replay</button></div>
+    <label>Matrix ${names[i]} progress · <output data-stage-percent>0%</output><input data-stage-progress aria-label="Matrix ${names[i]} progress" type="range" min="0" max="1" step="0.001" value="0"></label>
+    <p>${i?'Earlier matrices stay fully applied. Only this matrix moves.':'Only this matrix moves.'}</p></div>
    </section>`).join('')}</div>
    <div class="buttons"><button id="chain-add" ${matrices.length===3?'disabled':''}>Add another matrix</button><button id="chain-remove" ${matrices.length===1?'disabled':''}>Remove last matrix</button></div>
    <label>Animate<select id="chain-scope"><option value="-1">All matrices, one after another</option>${matrices.map((_,i)=>`<option value="${i}">Matrix ${names[i]} only, after earlier matrices</option>`).join('')}</select></label>
    <label>Show x / y effects<select id="chain-effects"><option value="both">Both column contributions</option><option value="first">First column: a affects x, c affects y</option><option value="second">Second column: b affects x, d affects y</option><option value="none">Hide component arrows</option></select></label>
-   <p>Linked transpose and inverse use the map selected in the source’s Apply control.</p><p id="chain-message" role="status"></p>`;
+   <p>Swapping keeps the current matrix values and turns linked matrices into editable copies.</p><p>Linked transpose and inverse use the map selected in the source’s Apply control.</p><p id="chain-message" role="status"></p>`;
   $('#chain-scope').value=scope;
   matrices.forEach((m,i)=>{
    const card=$(`#chain-${i}`);if(i)card.querySelector('[data-relation]').value=m.relation;
    card.querySelector('[data-columns]').value=m.columns;
-   card.querySelectorAll('[data-entry]').forEach(el=>el.oninput=()=>{if(!Number.isFinite(el.valueAsNumber))return;m.a[Number(el.dataset.entry)]=Math.max(-8,Math.min(8,el.valueAsNumber));sync();resetProgress();});
+   card.querySelectorAll('[data-entry]').forEach(el=>el.oninput=()=>{if(!Number.isFinite(el.valueAsNumber))return;m.a[Number(el.dataset.entry)]=Math.max(-8,Math.min(8,el.valueAsNumber));sync(el);resetProgress();});
+   card.querySelectorAll('[data-entry]').forEach(el=>el.onblur=()=>sync());
    const relation=card.querySelector('[data-relation]');if(relation)relation.onchange=()=>{if(relation.value==='custom')m.a=raw(i)||I.slice();m.relation=relation.value;sync();resetProgress();};
-   card.querySelector('[data-columns]').onchange=e=>{m.columns=e.target.value;resetProgress();};
+   card.querySelector('[data-columns]').onchange=e=>{m.columns=e.target.value;sync();resetProgress();};
    card.querySelector('[data-separation]').oninput=e=>{if(Number.isFinite(e.target.valueAsNumber))m.separation=Math.max(1,Math.min(179,e.target.valueAsNumber));};
    card.querySelectorAll('[data-preset-chain]').forEach(b=>b.onclick=()=>{const kind=b.dataset.presetChain;setCustom(i,kind==='identity'?I.slice():kind==='scale'?[2,0,0,1]:kind==='shear'?[1,1,0,1]:Array.from({length:4},()=>Math.round((Math.random()*4-2)*10)/10));error('');resetProgress();});
    card.querySelectorAll('[data-generate]').forEach(b=>b.onclick=()=>{const theta=rad(b.dataset.generate==='90'?90:m.separation),phi=Math.random()*Math.PI*2,l=m.lengths;setCustom(i,[l[0]*Math.cos(phi),l[1]*Math.cos(phi+theta),l[0]*Math.sin(phi),l[1]*Math.sin(phi+theta)]);error('');resetProgress();});
@@ -84,6 +89,14 @@ window.createMatrixChain = function(env) {
    }
    card.querySelector('[data-set-lengths]').onclick=()=>changeLengths();
    card.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>changeLengths(b.dataset.unit));
+   card.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>swap(i,Number(b.dataset.swap)));
+   card.querySelector('[data-stage-go]').onclick=()=>startStage(i);
+   card.querySelector('[data-stage-replay]').onclick=()=>startStage(i,true);
+   card.querySelector('[data-stage-pause]').onclick=()=>{stop();$('#status').textContent=`Matrix ${names[i]} paused. Use its progress slider or Go button to continue.`;draw();};
+   card.querySelector('[data-stage-progress]').oninput=e=>{
+    stop();scope=i;$('#chain-scope').value=i;state.t=Number(e.target.value);$('#progress').value=state.t;
+    $('#status').textContent=`Inspecting matrix ${names[i]} at ${Math.round(state.t*100)}%. Earlier matrices are held at their completed result.`;draw();
+   };
   });
   $('#chain-add').onclick=()=>{if(matrices.length<3){matrices.push(make([1,1,0,1]));render();resetProgress();}};
   $('#chain-remove').onclick=()=>{if(matrices.length>1){matrices.pop();if(scope>=matrices.length)scope=-1;render();resetProgress();}};
@@ -91,6 +104,49 @@ window.createMatrixChain = function(env) {
   $('#chain-effects').onchange=draw;
   document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>demo(b.dataset.demo));
   sync();error(message);
+ }
+ function startStage(i,replay=false) {
+  if(state.running&&scope===i&&!replay)return;
+  const at=sample();
+  const fraction=!replay&&scope===i&&state.t<1?state.t:!replay&&scope<0&&at.index===i&&at.fraction<1?at.fraction:0;
+  stop();scope=i;$('#chain-scope').value=i;state.t=fraction;$('#progress').value=fraction;
+  play();draw();
+ }
+ function swap(i,j) {
+  if(j<0||j>=matrices.length)return;
+  const values=matrices.map((_,k)=>raw(k));
+  if(values.some(a=>!a)){error('Choose a valid matrix before swapping: a linked inverse is undefined.');return;}
+  matrices=matrices.map((m,k)=>({...m,a:values[k],relation:'custom'}));
+  [matrices[i],matrices[j]]=[matrices[j],matrices[i]];
+  scope=-1;message=`Swapped ${names[i]} and ${names[j]}. Current values are preserved as editable matrices. Compare the new product.`;
+  render();resetProgress('Order changed. Press Go to compare the new matrix sequence.');
+ }
+ function updateTransports() {
+  $('#progress').value=scope<0?state.t:(scope+state.t)/matrices.length;
+  const active=sample().index;
+  matrices.forEach((_,i)=>{
+   const card=$(`#chain-${i}`),fraction=scope<0?Math.max(0,Math.min(1,state.t*matrices.length-i)):i<scope?1:i===scope?state.t:0;
+   card.querySelector('[data-stage-progress]').value=fraction;
+   card.querySelector('[data-stage-percent]').textContent=Math.round(fraction*100)+'%';
+   card.querySelector('[data-stage-pause]').disabled=!state.running||i!==active;
+  });
+ }
+ function selectAll(restart=false) {
+  if(scope>=0){stop();state.t=restart?0:(scope+state.t)/matrices.length;scope=-1;$('#chain-scope').value=-1;}
+ }
+ function playAll(replay=false) {
+  if(replay){stop();state.t=0;}
+  selectAll(true);
+  if(!state.running)play();draw();
+ }
+ function pauseAll() {
+  const wasRunning=state.running;selectAll();
+  if(wasRunning){stop();$('#pause').textContent='Resume';$('#status').textContent='Full sequence paused. Resume or use the full sequence progress slider.';}
+  else play();draw();
+ }
+ function scrubAll(t) {
+  stop();scope=-1;$('#chain-scope').value=-1;state.t=t;
+  $('#status').textContent=`Inspecting ${Math.round(t*100)}% of the full matrix sequence.`;draw();
  }
  function demo(kind) {
   const r=rot(rad(30));
@@ -100,6 +156,7 @@ window.createMatrixChain = function(env) {
  }
  function build(){matrices=[make([1,.5,.5,1]),make(I,'transpose:0')];scope=-1;message='';render();}
  function drawScene() {
+  updateTransports();
   const s=sample(),p=point(),old=$('#layers').value!=='transformed',visible=$('#layers').value!=='original';
   if(checked('world-grid'))grid();axes();robot(p);
   if(s.invalid){$('#readout').innerHTML=stat('Cannot apply this chain: an inverse is undefined. Its source has zero determinant. Change the source matrix or choose another operation.',true);return;}
@@ -121,5 +178,5 @@ window.createMatrixChain = function(env) {
   $('#readout').innerHTML=stat(`Stage ${index+1} of ${matrices.length}: matrix ${names[index]} · ${Math.round(fraction*100)}%<br>Input q = ${pair(q)}<br>Output = ${pair(out)}`)+stat(`${names[index]} at this moment ${matrices[index].columns==='both'?'': '(other column held at identity)'}<br>${matrixHTML(active)}<br>x′ = a qₓ + b qᵧ = ${f(active[0]*q[0])} + ${f(active[1]*q[1])}<br>y′ = c qₓ + d qᵧ = ${f(active[2]*q[0])} + ${f(active[3]*q[1])}`)+stat(`Combined map at this moment<br>${matrixHTML(a)}`)+(total?stat(`Final product ${names.slice(0,matrices.length).reverse().join(' ')}<br>${matrixHTML(total)}<br>Final point = ${pair(apply(total,p))}<br>${identityError<1e-7?'Identity: the chain returns every point to its starting position.':'Not identity: compare the entries with I.'}`):stat('Final product unavailable: a linked inverse is undefined.',true))+(r?stat(`Compare transpose products of A<br>Aᵀ A ${matrixHTML(gram)}<br>A Aᵀ ${matrixHTML(rrt)}<br>These are I when A has perpendicular unit columns. For a square matrix, both conditions are equivalent.`):'');
  }
  function fitPoints(){let a=I.slice(),out=[[0,0],point()];for(let i=0;i<matrices.length;i++){const next=effective(i);if(!next)break;a=mm(next,a);out.push(apply(a,point()),apply(a,[1,0]),apply(a,[0,1]));}return out;}
- return {build,sample,target,draw:drawScene,fitPoints,duration:()=>scope<0?matrices.length:1};
+ return {build,sample,target,draw:drawScene,fitPoints,playAll,pauseAll,scrubAll,duration:()=>scope<0?matrices.length:1};
 };

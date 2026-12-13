@@ -12,3 +12,5 @@ nav{overflow-x:auto;min-width:0}nav button{white-space:nowrap;flex-shrink:0}
 .chain-card .matrix-input{padding:7px;gap:7px}.chain-card .matrix-input label{font-size:12px}
 .chain-card .chain-metrics{font-size:13px;margin-bottom:0}.chain-order{font-size:14px}
 #chain-message{color:#8a4a0b}button:disabled{opacity:.45;cursor:default}
+
+.chain-transport{border-top:1px solid #e3ebf0;margin-top:12px;padding-top:2px}.chain-transport p{font-size:12px;margin:5px 0}.chain-transport output{font-variant-numeric:tabular-nums;font-weight:650}
