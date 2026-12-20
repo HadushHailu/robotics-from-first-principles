@@ -14,3 +14,9 @@ nav{overflow-x:auto;min-width:0}nav button{white-space:nowrap;flex-shrink:0}
 #chain-message{color:#8a4a0b}button:disabled{opacity:.45;cursor:default}
 
 .chain-transport{border-top:1px solid #e3ebf0;margin-top:12px;padding-top:2px}.chain-transport p{font-size:12px;margin:5px 0}.chain-transport output{font-variant-numeric:tabular-nums;font-weight:650}
+
+/* Axis-of-rotation experiment keeps the familiar plot and control panel. */
+[hidden]{display:none!important}.axis-samples h3{font-size:15px;margin:12px 0}.axis-samples{padding-bottom:8px}.axis-table{max-width:100%;overflow:auto;margin:12px 0}.axis-table table{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;width:100%}.axis-table caption{text-align:left;font-size:14px;font-weight:650;margin-bottom:8px}.axis-table th,.axis-table td{padding:8px 6px;border-bottom:1px solid #e3ebf0;text-align:left}.axis-fixed{color:#12805b;background:#edf8f3}#axis-message{color:#8a4a0b}
+
+/* Forward kinematics uses the same robot finish and transport as the matrix lessons. */
+.fk-joint{border:1px solid #dce5eb;border-radius:9px;padding:13px;margin:13px 0}.fk-joint h3{font-size:15px;margin:0 0 10px}.fk-joint p{font-size:12px;margin-bottom:0}.fk-table{overflow:auto;max-width:100%;margin-top:14px}.fk-table table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}.fk-table caption{text-align:left;font-size:14px;font-weight:650;margin-bottom:8px}.fk-table th,.fk-table td{text-align:left;padding:8px 6px;border-bottom:1px solid #e3ebf0}
